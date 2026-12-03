@@ -1,0 +1,8 @@
+vent/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+instance/
+*.db
+.env
