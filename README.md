@@ -13,17 +13,18 @@ A Flask web application that lets a registered user sign in, open a protected re
 
 | Item | Detail |
 |---|---|
-| Source File | `crop_recommendation.csv` (located under `data/`) |
-| Filtered Sample Size | 288 rows (154 Soybean, 134 Sugarcane) |
-| Domain | Precision agriculture crop soil and nutrient composition |
+| Name | Crop Recommendation Dataset (`crop_recommendation.csv`) |
+| Filtered Size | 288 rows (Soybean: 154, Sugarcane: 134) |
+| Location | `data/crop_recommendation.csv` |
+| Domain | Precision agriculture soil and crop nutrient composition |
 
-**Variables and key metrics**
+**Variables and metrics used**
 
 | Variable / Metric | Role | Summary |
 |---|---|---|
-| Nitrogen (N) | Nutrient variable | Sample mean ≈ 69.98 (`ddof=1`) |
-| Phosphorus (P) | Nutrient variable | Sample mean ≈ 58.69 (`ddof=1`) |
-| Potassium (K) | Nutrient variable | Sample mean ≈ 101.37 (`ddof=1`) |
+| Nitrogen (N) | Main nutrient variable | Sample mean ≈ 69.98 (`ddof=1`) |
+| Phosphorus (P) | Main nutrient variable | Sample mean ≈ 58.69 (`ddof=1`) |
+| Potassium (K) | Main nutrient variable | Sample mean ≈ 101.37 (`ddof=1`) |
 | N:K ratio | Derived synergy ratio | Mean ≈ 2.55, 37 outliers flagged via 1.5 x IQR |
 | N-P correlation | Bivariate relationship | Pearson r ≈ -0.0109 |
 
@@ -39,17 +40,16 @@ A Flask web application that lets a registered user sign in, open a protected re
 
 ## New features in the final project
 
-- Styled Sign In, Register and Sign Out pages
+- Styled Sign In, Register and Sign Out pages with TUP branding (`static/images/TUP.png`)
 - Registration with input validation, duplicate-account prevention and readable flash messages
 - POST-only logout that ends the session before showing the confirmation page
 - A protected research dashboard (`/dashboard`) that redirects unauthenticated requests to login
-- A **Refresh Analysis Results** control that updates analysis outputs
-- Sample statistics (`ddof=1`), N:K synergy ratio calculation, 1.5 x IQR outlier flagging (37 flagged) and Pearson correlation (r ≈ -0.0109)
+- A **Refresh Analysis Results** button that regenerates/updates outputs
+- Sample statistics computed with `ddof=1`, N:K synergy ratio calculation, 1.5 x IQR outlier flagging (37 flagged) and Pearson correlation (r ≈ -0.0109)
 - Three static graphs and two playable HTML animations with Play/Pause controls
 - Expanded IEEE research paper PDF (`Ladrera_TUP-26-1132_IEEE_Paper.pdf`)
 
 ## Project structure
-
 EDS_TUP-26-1132_Ladrera/
 ├── app.py                              Flask entry point and routes
 ├── main.py                             Pipeline script for generating outputs
@@ -57,67 +57,66 @@ EDS_TUP-26-1132_Ladrera/
 ├── templates/                          base.html, login.html, register.html, dashboard.html, logout.html
 ├── static/
 │   ├── css/style.css                   Stylesheet
-│   └── images/TUP.png                  TUP logo
+│   └── images/TUP.png                  TUP logo asset
 ├── data/
-│   └── crop_recommendation.csv         Filtered agricultural dataset (n = 288)
+│   └── crop_recommendation.csv         Dataset (n = 288: Soybean n = 154, Sugarcane n = 134)
 ├── outputs/
 │   ├── static/                         Three static graphs (PNG)
-│   └── animations/                     Two animations (HTML)
+│   └── animations/                     Two playable animations (HTML)
 ├── Ladrera_TUP-26-1132_IEEE_Paper.pdf  IEEE research paper PDF
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 
-
 ## Setup (Windows PowerShell)
 
 1. **Open the project folder** in PowerShell.
 
-2. **Activate your virtual environment and install dependencies:**
+2. **Create and activate a virtual environment:**
    ```powershell
+   python -m venv venv
    .\venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-If PowerShell blocks the activation script, run this once and try again:
 
-PowerShell
+   If PowerShell blocks the activation script, run this once and try again:
+
+   PowerShell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-Optional secret key:
+
+1. Install the dependencies:
 
 PowerShell
-$env:SECRET_KEY='change-me-in-production'
-Regenerate outputs if needed:
+pip install -r requirements.txt
+
+2. Configure the secret key (optional local override):
+
+PowerShell
+$env:SECRET_KEY="change-me-in-production"
+
+3. Regenerate outputs if needed:
 
 PowerShell
 python main.py
-Initialize the database. No separate step is needed. Launching the app creates the SQLite database if it is not already present.
+
+4. Initialize the database. No separate step is needed. Launching the app creates the SQLite database automatically if it does not exist yet.
 
 Run the application
+
 PowerShell
 python app.py
 Open http://127.0.0.1:5000/dashboard in a browser.
 
-Use the application
-Register or sign in. Create an account or sign in with existing credentials to reach /dashboard.
+1. Use the application
+Create an account. Select Register (or Sign up), enter your credentials and submit. Invalid inputs or duplicate accounts show a readable message.
 
-Inspect statistics and visuals. Review the n = 288 sample summary (Soybean n = 154, Sugarcane n = 134), three static graphs and two animations.
+2. Sign in. Select Login (or Sign in) and enter your credentials. A successful sign-in opens /dashboard.
 
-Control animations and refresh results. Use Play and Pause on the animations, or select Refresh Analysis Results to update outputs.
+3. Refresh the analysis. On the dashboard, select Refresh Analysis Results to regenerate/update the analysis outputs.
 
-Sign out. Select Logout to end the session. After that, opening /dashboard directly sends you back to the login page.
+4. Play the animations. Scroll to the animations section and use Play and Pause to inspect the N:K progression and Soybean vs. Sugarcane comparison animations.
 
-Calculation conventions
-Variance and standard deviation are sample statistics (ddof=1).
+5. Sign out. Select Logout. The session ends and redirects to the sign-out/login flow; opening /dashboard while signed out redirects back to login.
+You can also run the pipeline directly without launching the web app:
 
-Outliers follow the 1.5 x IQR rule and are flagged (37 flagged on the N:K ratio).
+PowerShell
+python main.py
 
-Linear correlation between N and P is computed using Pearson r (r ≈ -0.0109).
-
-Known limitations
-Correlations and nutrient ratio differences show association, not agronomic causality across all soil or climate conditions.
-
-The application is configured for local demonstration rather than hardened production deployment.
-
-Acknowledgements
-Authentication, database and form foundation: Laboratory Activity 10, TUP Manila.
-
-Libraries: Flask, Flask-SQLAlchemy, NumPy, pandas and visualization packages listed in requirements.txt.
