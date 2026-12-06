@@ -1,16 +1,17 @@
 from flask import Flask, render_template, redirect, url_for, request, flash, send_from_directory, abort
-from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, login_user, login_required, logout_user, current_user
+from flask_login import LoginManager, login_user, login_required, logout_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from forms import RegisterForm, LoginForm
 from models import db, User, Student
 from pathlib import Path
+import subprocess
+import sys
 import json
 import os
 
 app = Flask(__name__, instance_relative_config=True)
 
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'my-secret-key')
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'change-me-in-production')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(app.instance_path, 'app.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -40,11 +41,15 @@ def contact():
 def register():
     form = RegisterForm()
     if form.validate_on_submit():
+        existing = User.query.filter_by(email=form.email.data).first()
+        if existing:
+            flash("An account with that email already exists.")
+            return render_template('register.html', form=form)
         hashed_pw = generate_password_hash(form.password.data)
         user = User(email=form.email.data, password=hashed_pw)
         db.session.add(user)
         db.session.commit()
-        flash("Registration successful!")
+        flash("Registration successful! Please sign in.")
         return redirect(url_for('login'))
     return render_template('register.html', form=form)
 
@@ -73,15 +78,31 @@ def serve_output(filename):
 @login_required
 def dashboard():
     results_path = OUTPUTS_DIR / "tables" / "results.json"
-    data = json.loads(results_path.read_text(encoding="utf-8"))
+    if not results_path.is_file():
+        flash("Results file not found. Click 'Refresh Analysis Results' to generate it.")
+        return redirect(url_for('home'))
+    try:
+        data = json.loads(results_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        flash(f"Could not read analysis results: {exc}")
+        return redirect(url_for('home'))
     return render_template('dashboard.html', data=data)
 
-@app.route('/logout')
+@app.route('/refresh-analysis', methods=['POST'])
+@login_required
+def refresh_analysis():
+    try:
+        subprocess.run([sys.executable, "main.py"], check=True)
+        flash("Analysis pipeline refreshed successfully.")
+    except Exception as exc:
+        flash(f"Pipeline execution error: {exc}")
+    return redirect(url_for('dashboard'))
+
+@app.route('/logout', methods=['POST'])
 @login_required
 def logout():
     logout_user()
-    flash("You have been logged out.")
-    return redirect(url_for('home'))
+    return render_template('logout.html')
 
 @app.route('/students')
 @login_required

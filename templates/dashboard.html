@@ -1,16 +1,30 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>AGR-03 NPK Dashboard</h2>
+<h2>AGR-03 NPK Synergy Ratios Dashboard</h2>
+<p><strong>Dataset:</strong> Crop Recommendation (Soybean vs. Sugarcane) | <strong>Total Cleaned Rows:</strong> {{ data.cleaning_summary.final_rows }}</p>
 
-<p><strong>Final Rows:</strong> {{ data.cleaning_summary.final_rows }}</p>
-<p><strong>N vs P Correlation (r):</strong> {{ data.statistics.pearson_r_N_vs_P }}</p>
+<form method="POST" action="{{ url_for('refresh_analysis') }}" style="margin-bottom: 18px;">
+    <button type="submit" style="padding: 8px 16px; background: #2d6a4f; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+        Refresh Analysis Results
+    </button>
+</form>
+
+<h3>Key Sample Statistics (ddof = 1)</h3>
+<ul>
+    <li><strong>Nitrogen (N) Mean / Median:</strong> {{ "%.2f"|format(data.statistics.variables.N.mean) }} / {{ "%.2f"|format(data.statistics.variables.N.median) }} (SD: {{ "%.2f"|format(data.statistics.variables.N.std) }})</li>
+    <li><strong>Phosphorus (P) Mean / Median:</strong> {{ "%.2f"|format(data.statistics.variables.P.mean) }} / {{ "%.2f"|format(data.statistics.variables.P.median) }} (SD: {{ "%.2f"|format(data.statistics.variables.P.std) }})</li>
+    <li><strong>Potassium (K) Mean / Median:</strong> {{ "%.2f"|format(data.statistics.variables.K.mean) }} / {{ "%.2f"|format(data.statistics.variables.K.median) }} (SD: {{ "%.2f"|format(data.statistics.variables.K.std) }})</li>
+    <li><strong>N:K Ratio Mean / Median:</strong> {{ "%.2f"|format(data.statistics.variables.n_to_k_ratio.mean) }} / {{ "%.2f"|format(data.statistics.variables.n_to_k_ratio.median) }} (IQR Outliers Flagged: {{ data.cleaning_summary.iqr_outlier_flags.n_to_k_ratio }})</li>
+    <li><strong>N vs. P Pearson Correlation (r):</strong> {{ "%.4f"|format(data.statistics.pearson_r_N_vs_P) }}</li>
+    <li><strong>Comparison Groups:</strong> Soybean (n = {{ data.statistics.comparison_groups.Soybean.n_observations }}) vs. Sugarcane (n = {{ data.statistics.comparison_groups.Sugarcane.n_observations }})</li>
+</ul>
 
 <h3>Static Graphs</h3>
-<img src="{{ url_for('serve_output', filename='static/static_1_n_hist.png') }}" width="500">
-<img src="{{ url_for('serve_output', filename='static/static_2_ratio_boxplot.png') }}" width="500">
-<img src="{{ url_for('serve_output', filename='static/static_3_np_scatter.png') }}" width="500">
+<img src="{{ url_for('serve_output', filename='static/static_1_n_hist.png') }}" width="500" alt="Nitrogen Distribution Histogram">
+<img src="{{ url_for('serve_output', filename='static/static_2_ratio_boxplot.png') }}" width="500" alt="N:K Ratio Boxplot">
+<img src="{{ url_for('serve_output', filename='static/static_3_np_scatter.png') }}" width="500" alt="Phosphorus vs Nitrogen Scatter Plot">
 
-<h3>Animations</h3>
+<h3>Playable Data Animations</h3>
 <iframe src="{{ url_for('serve_output', filename='animations/anim_1_nk_progression.html') }}" width="750" height="450"></iframe>
 <iframe src="{{ url_for('serve_output', filename='animations/anim_2_group_comparison.html') }}" width="750" height="450"></iframe>
 {% endblock %}
