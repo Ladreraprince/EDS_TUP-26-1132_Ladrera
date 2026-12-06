@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>AGR-03 NPK Dashboard</h2>
+
+<p><strong>Final Rows:</strong> {{ data.cleaning_summary.final_rows }}</p>
+<p><strong>N vs P Correlation (r):</strong> {{ data.statistics.pearson_r_N_vs_P }}</p>
+
+<h3>Static Graphs</h3>
+<img src="{{ url_for('serve_output', filename='static/static_1_n_hist.png') }}" width="500">
+<img src="{{ url_for('serve_output', filename='static/static_2_ratio_boxplot.png') }}" width="500">
+<img src="{{ url_for('serve_output', filename='static/static_3_np_scatter.png') }}" width="500">
+
+<h3>Animations</h3>
+<iframe src="{{ url_for('serve_output', filename='animations/anim_1_nk_progression.html') }}" width="750" height="450"></iframe>
+<iframe src="{{ url_for('serve_output', filename='animations/anim_2_group_comparison.html') }}" width="750" height="450"></iframe>
+{% endblock %}

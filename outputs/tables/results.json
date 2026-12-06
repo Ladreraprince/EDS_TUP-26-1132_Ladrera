@@ -1,0 +1,96 @@
+{
+  "conversion_failures": {
+    "N": 0,
+    "P": 0,
+    "K": 0,
+    "temperature": 0,
+    "humidity": 0,
+    "ph": 0,
+    "rainfall": 0
+  },
+  "cleaning_summary": {
+    "filtered_rows_in": 288,
+    "duplicates_removed": 0,
+    "missing_or_invalid_removed": 0,
+    "final_rows": 288,
+    "iqr_outlier_flags": {
+      "N": 0,
+      "P": 0,
+      "K": 0,
+      "n_to_k_ratio": 37
+    }
+  },
+  "statistics": {
+    "ddof": 1,
+    "variables": {
+      "N": {
+        "count": 288,
+        "mean": 69.97569444444444,
+        "median": 68.0,
+        "std": 42.09301256542634,
+        "variance": 1771.8217068331398,
+        "iqr": 74.25,
+        "range": 139.0,
+        "skewness": -0.045039310849120315
+      },
+      "P": {
+        "count": 288,
+        "mean": 58.69097222222222,
+        "median": 58.5,
+        "std": 35.04449618185915,
+        "variance": 1228.1167126403407,
+        "iqr": 59.0,
+        "range": 119.0,
+        "skewness": -0.019447138126367197
+      },
+      "K": {
+        "count": 288,
+        "mean": 101.36805555555556,
+        "median": 102.0,
+        "std": 58.40531770545939,
+        "variance": 3411.181136275648,
+        "iqr": 103.5,
+        "range": 198.0,
+        "skewness": -0.012299750475023725
+      },
+      "n_to_k_ratio": {
+        "count": 288,
+        "mean": 2.548348702711345,
+        "median": 0.6494450317124736,
+        "std": 11.131817916974429,
+        "variance": 123.91737013667291,
+        "iqr": 0.901872113490158,
+        "range": 133.0,
+        "skewness": 9.064277449478746
+      }
+    },
+    "pearson_r_N_vs_P": -0.010894139679891295,
+    "comparison_groups": {
+      "Soybean": {
+        "n_observations": 154,
+        "N_mean": 72.33116883116882,
+        "N_median": 72.5,
+        "N_std": 41.42716345379585,
+        "n_to_k_ratio_mean": 2.0714697251986154,
+        "n_to_k_ratio_median": 0.6541136256482791,
+        "n_to_k_ratio_std": 5.640096480524953
+      },
+      "Sugarcane": {
+        "n_observations": 134,
+        "N_mean": 67.26865671641791,
+        "N_median": 61.5,
+        "N_std": 42.84052683540908,
+        "n_to_k_ratio_mean": 3.0964036470170186,
+        "n_to_k_ratio_median": 0.6138694638694638,
+        "n_to_k_ratio_std": 15.173676113484301
+      }
+    }
+  },
+  "artifacts": {
+    "static_1": "outputs\\static\\static_1_n_hist.png",
+    "static_2": "outputs\\static\\static_2_ratio_boxplot.png",
+    "static_3": "outputs\\static\\static_3_np_scatter.png",
+    "anim_1_html": "outputs\\animations\\anim_1_nk_progression.html",
+    "anim_2_html": "outputs\\animations\\anim_2_group_comparison.html"
+  }
+}

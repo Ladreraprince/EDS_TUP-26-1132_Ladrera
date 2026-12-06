@@ -1,10 +1,90 @@
 {% extends 'base.html' %}
+{% block title %}Sign In | AGR-03 Smart Agriculture{% endblock %}
+{% block extra_head %}
+<style>
+    .auth-card {
+        max-width: 420px;
+        margin: 24px auto;
+        background: #ffffff;
+        border: 1px solid #c7e5d2;
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: 0 8px 24px rgba(27, 67, 50, 0.08);
+        animation: cardEnter 0.45s ease-out;
+    }
+    .nutrient-bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+    .nutrient-pill {
+        flex: 1;
+        text-align: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 5px;
+        border-radius: 999px;
+        background: #d8f3dc;
+        color: #1b4332;
+        animation: sproutPulse 2.6s infinite ease-in-out;
+    }
+    .nutrient-pill:nth-child(2) { animation-delay: 0.3s; }
+    .nutrient-pill:nth-child(3) { animation-delay: 0.6s; }
+    .auth-card input[type="text"],
+    .auth-card input[type="email"],
+    .auth-card input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 12px;
+        margin-top: 6px;
+        border: 1px solid #95d5b2;
+        border-radius: 8px;
+    }
+    .auth-card input[type="submit"],
+    .auth-card button[type="submit"] {
+        width: 100%;
+        padding: 10px 14px;
+        border: none;
+        border-radius: 8px;
+        background: #2d6a4f;
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .auth-card input[type="submit"]:hover,
+    .auth-card button[type="submit"]:hover {
+        background: #1b4332;
+        transform: translateY(-1px);
+    }
+</style>
+{% endblock %}
 {% block content %}
-<h2>Login</h2>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <p>{{ form.email.label }}<br>{{ form.email() }}</p>
-    <p>{{ form.password.label }}<br>{{ form.password() }}</p>
-    <p>{{ form.submit() }}</p>
-</form>
+<div class="auth-card">
+    <div class="nutrient-bar">
+        <span class="nutrient-pill">N • Nitrogen</span>
+        <span class="nutrient-pill">P • Phosphorus</span>
+        <span class="nutrient-pill">K • Potassium</span>
+    </div>
+    <h2>Sign In to AGR-03</h2>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <p>
+            {{ form.email.label }}<br>
+            {{ form.email() }}
+            {% for err in form.email.errors %}
+                <small style="color: #9b2226;">{{ err }}</small>
+            {% endfor %}
+        </p>
+        <p>
+            {{ form.password.label }}<br>
+            {{ form.password() }}
+            {% for err in form.password.errors %}
+                <small style="color: #9b2226;">{{ err }}</small>
+            {% endfor %}
+        </p>
+        <p>{{ form.submit() }}</p>
+    </form>
+    <p style="font-size: 0.9rem;">No account yet? <a href="{{ url_for('register') }}">Create one here</a>.</p>
+</div>
 {% endblock %}

@@ -1,16 +1,20 @@
-from flask import Flask, render_template, redirect, url_for, request, flash
+from flask import Flask, render_template, redirect, url_for, request, flash, send_from_directory, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from forms import RegisterForm, LoginForm
 from models import db, User, Student
+from pathlib import Path
+import json
 import os
 
 app = Flask(__name__, instance_relative_config=True)
 
-app.config['SECRET_KEY'] = 'my-secret-key'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'my-secret-key')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(app.instance_path, 'app.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+OUTPUTS_DIR = Path("outputs").resolve()
 
 db.init_app(app)
 login_manager = LoginManager(app)
@@ -52,10 +56,25 @@ def login():
         if user and check_password_hash(user.password, form.password.data):
             login_user(user)
             flash("Logged in successfully.")
-            return redirect(url_for('students'))
+            return redirect(url_for('dashboard'))
         else:
             flash("Invalid email or password.")
     return render_template('login.html', form=form)
+
+@app.route('/outputs/<path:filename>')
+@login_required
+def serve_output(filename):
+    target = (OUTPUTS_DIR / filename).resolve()
+    if not str(target).startswith(str(OUTPUTS_DIR)) or not target.is_file():
+        abort(404)
+    return send_from_directory(target.parent, target.name)
+
+@app.route('/dashboard')
+@login_required
+def dashboard():
+    results_path = OUTPUTS_DIR / "tables" / "results.json"
+    data = json.loads(results_path.read_text(encoding="utf-8"))
+    return render_template('dashboard.html', data=data)
 
 @app.route('/logout')
 @login_required

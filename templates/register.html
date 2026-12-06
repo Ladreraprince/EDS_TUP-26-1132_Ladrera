@@ -1,10 +1,79 @@
 {% extends 'base.html' %}
+{% block title %}Register | AGR-03 Smart Agriculture{% endblock %}
+{% block extra_head %}
+<style>
+    .auth-card {
+        max-width: 420px;
+        margin: 24px auto;
+        background: #ffffff;
+        border: 1px solid #c7e5d2;
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: 0 8px 24px rgba(27, 67, 50, 0.08);
+        animation: cardEnter 0.45s ease-out;
+    }
+    .crop-tag {
+        display: inline-block;
+        background: #e9f5ee;
+        color: #1b4332;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+        animation: sproutPulse 2.8s infinite ease-in-out;
+    }
+    .auth-card input[type="text"],
+    .auth-card input[type="email"],
+    .auth-card input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 12px;
+        margin-top: 6px;
+        border: 1px solid #95d5b2;
+        border-radius: 8px;
+    }
+    .auth-card input[type="submit"],
+    .auth-card button[type="submit"] {
+        width: 100%;
+        padding: 10px 14px;
+        border: none;
+        border-radius: 8px;
+        background: #2d6a4f;
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .auth-card input[type="submit"]:hover,
+    .auth-card button[type="submit"]:hover {
+        background: #1b4332;
+        transform: translateY(-1px);
+    }
+</style>
+{% endblock %}
 {% block content %}
-<h2>Register</h2>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <p>{{ form.email.label }}<br>{{ form.email() }}</p>
-    <p>{{ form.password.label }}<br>{{ form.password() }}</p>
-    <p>{{ form.submit() }}</p>
-</form>
+<div class="auth-card">
+    <span class="crop-tag">Soybean &amp; Sugarcane Portal</span>
+    <h2>Create Research Account</h2>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <p>
+            {{ form.email.label }}<br>
+            {{ form.email() }}
+            {% for err in form.email.errors %}
+                <small style="color: #9b2226;">{{ err }}</small>
+            {% endfor %}
+        </p>
+        <p>
+            {{ form.password.label }}<br>
+            {{ form.password() }}
+            {% for err in form.password.errors %}
+                <small style="color: #9b2226;">{{ err }}</small>
+            {% endfor %}
+        </p>
+        <p>{{ form.submit() }}</p>
+    </form>
+    <p style="font-size: 0.9rem;">Already registered? <a href="{{ url_for('login') }}">Sign in here</a>.</p>
+</div>
 {% endblock %}
